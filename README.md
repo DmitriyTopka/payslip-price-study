@@ -1,8 +1,8 @@
 # payslip-price-study
 
-Two measurements behind the article "A price that still matches next week", about pricing real USDC income on Solana with the CoinGecko API for [Payslip](https://payslip-solana.vercel.app).
+Three checks behind the article "A price that still matches next week", about pricing real USDC income on Solana with the CoinGecko API for [Payslip](https://payslip-solana.vercel.app).
 
-Everything here runs on the keyless public APIs. No key, no account.
+Checks 1 and 2 run on the keyless public APIs. Check 3 calls a wallet endpoint that needs an Analyst plan key; its response is saved in `data/`, so you can recompute the comparison without one.
 
 ## What was measured (18 December 2026)
 
@@ -33,6 +33,16 @@ For comparison, the tokens of the 200 most traded Solana pools: 134 with two or 
 
 Without `include_inactive_source=true` the pool list has no `last_trade_timestamp`, so you can't tell which pool is dead.
 
+**3. CoinGecko's wallet transfers endpoint against the chain.**
+The Payslip demo wallet `8YxtT7Af1LHedf1R5VB4TTksu8kKL1R9TWuc7TbqE2Yc`, 1 to 8 December 2026. One call to `/onchain/networks/solana/wallets/{address}/transfers?from=2026-12-01&to=2026-12-09`, compared with a list built from public Solana RPC.
+
+- the chain side took 13 RPC calls: 2 `getTokenAccountsByOwner`, 3 `getSignaturesForAddress` (the wallet and its 2 token accounts), 8 `getTransaction`. Signatures of the wallet alone missed 4 of the 8 transfers, because a transfer into a token account that already exists doesn't list the owner.
+- CoinGecko returned 8 transfers in one page. All 8 match the chain on transaction, token, amount, direction and block time to the second. No extra rows.
+- the endpoint docs say native SOL transfers "are not supported yet". On 18 December the response included both native SOL transfers, with `token_address` `11111111111111111111111111111111`.
+- the response has no spam flag: the two transfers of the token `PgFtGG...pump` come back like any other, so spam filtering stays on your side.
+
+Limit: one wallet, 8 incoming transfers, no outgoing ones.
+
 ## Repeat it
 
 ```bash
@@ -41,6 +51,9 @@ python3 scripts/granularity_drift.py    # new drift run, about 2 minutes
 python3 scripts/pools.py longtail       # new long-tail pool run, about 30 minutes
 python3 scripts/pools.py active         # new active-token pool run
 python3 scripts/charts.py               # redraw charts/ (needs matplotlib)
+python3 scripts/wallet_check.py compare # check 3 from data/, no network
+python3 scripts/wallet_check.py rpc     # new chain side, public RPC
+CG_PRO_KEY=... python3 scripts/wallet_check.py coingecko   # new CoinGecko side, Analyst plan key
 ```
 
 New runs give different numbers: prices move and pools die. The files in `data/` are the snapshot the article uses.
@@ -50,6 +63,7 @@ New runs give different numbers: prices move and pools die. The files in `data/`
 - `data/granularity_drift.json` - per-coin results of measurement 1
 - `data/longtail_sample.json` - the 200 sampled tokens (CoinGecko id, mint)
 - `data/longtail_pools_raw.json`, `data/active_pools_raw.json` - every pool returned, with reserve, last trade time, price and 24h volume
+- `data/wallet_rpc.json`, `data/wallet_coingecko_transfers.json` - both sides of check 3, the CoinGecko response as returned
 - `charts/` - images used in the article
 
 MIT licence.
