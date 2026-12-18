@@ -75,3 +75,15 @@ arrow(6.35, 2.45, 7.3, 3.2); arrow(6.35, 1.95, 7.3, 1.15)
 ax.text(0.2, 4.2, "Each number is checked against its own source", fontsize=14, color=INK, fontweight="bold")
 fig.savefig(os.path.join(OUT, "3-flow.png"), bbox_inches="tight"); plt.close(fig)
 print("ok")
+
+# 4. cover, 1000x420
+fig = plt.figure(figsize=(10, 4.2), dpi=100); fig.patch.set_facecolor("#0f1720")
+fig.text(0.05, 0.80, "A price that still matches next week", fontsize=30, color="white", fontweight="bold")
+fig.text(0.05, 0.68, "Pricing real USDC income on Solana with the CoinGecko API", fontsize=15, color="#c9d2dc")
+for x, big, small in [(0.05, "2,104", "payments priced twice:\nabout 9 in 10 moved"),
+                      (0.37, "33%", "long-tail tokens with 2+ pools:\nbiggest pool silent 30+ days"),
+                      (0.69, "46x", "median gap between dead\nand live pool price")]:
+    fig.text(x, 0.36, big, fontsize=40, color="#7aa2ff", fontweight="bold")
+    fig.text(x, 0.12, small, fontsize=12.5, color="#c9d2dc", linespacing=1.4)
+fig.savefig(os.path.join(OUT, "0-cover.png"), facecolor=fig.get_facecolor()); plt.close(fig)
+print("cover ok")
