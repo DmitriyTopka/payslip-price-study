@@ -1,0 +1,77 @@
+{
+ "taken": "2026-12-18T15:12:03Z",
+ "coins": {
+  "solana": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 241,
+   "median_pct": 0.12983710018054714,
+   "p90_pct": 0.4815318722078874,
+   "max_pct": 1.3083467186185977
+  },
+  "usd-coin": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 236,
+   "median_pct": 0.0014256241175718601,
+   "p90_pct": 0.0043784826275471925,
+   "max_pct": 0.009311266498241984
+  },
+  "jupiter-exchange-solana": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 241,
+   "median_pct": 0.14601775990203975,
+   "p90_pct": 0.5768579088382731,
+   "max_pct": 1.3059089739468215
+  },
+  "bonk": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 0,
+   "median_pct": 0.1598496686868925,
+   "p90_pct": 0.5903897554130504,
+   "max_pct": 1.3381129881594394
+  },
+  "dogwifcoin": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 240,
+   "median_pct": 0.14636404715105733,
+   "p90_pct": 0.6923263662653099,
+   "max_pct": 2.2485420257517057
+  },
+  "pyth-network": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 240,
+   "median_pct": 0.14146044152520915,
+   "p90_pct": 0.6141466746768641,
+   "max_pct": 1.867868784000674
+  },
+  "raydium": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 241,
+   "median_pct": 0.17679207741279893,
+   "p90_pct": 0.6955508520247822,
+   "max_pct": 1.6213181460455184
+  },
+  "jito-governance-token": {
+   "five_min_points": 264,
+   "hourly_points": 71,
+   "payments": 263,
+   "moved": 241,
+   "median_pct": 0.16435335890672315,
+   "p90_pct": 0.7025502164547884,
+   "max_pct": 2.736202460156615
+  }
+ }
+}
