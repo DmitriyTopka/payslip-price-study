@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -110,7 +111,7 @@ def rpc_side():
                 rows.append({"signature": s["signature"], "block_time": s["blockTime"], "mint": "SOL (native)",
                              "direction": "in" if sol > 0 else "out", "amount": str(abs(sol))})
         time.sleep(0.3)
-    out = {"wallet": WALLET, "from": FROM, "to_exclusive": TO, "rpc": RPC.split("?")[0],
+    out = {"wallet": WALLET, "from": FROM, "to_exclusive": TO, "rpc": urllib.parse.urlsplit(RPC).netloc,  # host only: a key can sit in the path or query
            "fetched_at": datetime.now(timezone.utc).isoformat(), "token_accounts": len(accounts), "signatures": len(sigs), "rows": rows}
     json.dump(out, open(RPC_FILE, "w"), indent=1)
     print(f"RPC: {len(sigs)} signatures, {len(rows)} balance changes -> {RPC_FILE}")

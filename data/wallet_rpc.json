@@ -2,7 +2,7 @@
  "wallet": "8YxtT7Af1LHedf1R5VB4TTksu8kKL1R9TWuc7TbqE2Yc",
  "from": "2026-12-01",
  "to_exclusive": "2026-12-09",
- "rpc": "https://api.mainnet-beta.solana.com",
+ "rpc": "api.mainnet-beta.solana.com",
  "fetched_at": "2026-12-18T18:35:08.259012+00:00",
  "token_accounts": 2,
  "signatures": 8,
