@@ -39,14 +39,14 @@ The Payslip demo wallet `8YxtT7Af1LHedf1R5VB4TTksu8kKL1R9TWuc7TbqE2Yc`, 1 to 8 D
 - the chain side took 13 RPC calls: 2 `getTokenAccountsByOwner`, 3 `getSignaturesForAddress` (the wallet and its 2 token accounts), 8 `getTransaction`. Signatures of the wallet alone missed 4 of the 8 transfers, because a transfer into a token account that already exists doesn't list the owner.
 - CoinGecko returned 8 transfers in one page. All 8 match the chain on transaction, token, amount, direction and block time to the second. No extra rows.
 - the endpoint docs say native SOL transfers "are not supported yet". On 18 December the response included both native SOL transfers, with `token_address` `11111111111111111111111111111111`.
-- the response has no spam flag: the two transfers of the token `PgFtGG...pump` come back like any other, so spam filtering stays on your side.
+- the response has no spam or risk field: the two transfers of BRUH (`PgFtGG...pump`, a pump.fun token) come back exactly like USDC, so deciding which tokens count is up to you.
 
 Limit: one wallet, 8 incoming transfers, no outgoing ones.
 
 ## Repeat it
 
 ```bash
-python3 scripts/analyze.py              # recompute every number above from data/, no network
+python3 scripts/analyze.py              # recompute checks 1 and 2 from data/, no network
 python3 scripts/granularity_drift.py    # new drift run, about 2 minutes
 python3 scripts/pools.py longtail       # new long-tail pool run, about 30 minutes
 python3 scripts/pools.py active         # new active-token pool run
