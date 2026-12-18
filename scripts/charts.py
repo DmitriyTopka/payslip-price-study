@@ -67,7 +67,7 @@ def arrow(x1, y1, x2, y2, txt=""):
     if txt: ax.text((x1 + x2) / 2 - 0.15, (y1 + y2) / 2 + (0.3 if y1 > y2 else -0.35), txt, ha="center", fontsize=9, color=INK)
 box(0.2, 2.6, 2.6, 1.3, "Solana RPC", "how much arrived, from whom", ACC)
 box(0.2, 0.5, 2.6, 1.3, "CoinGecko API", "what it was worth then", ACC)
-box(3.9, 1.55, 2.4, 1.3, "Signed statement", "closed period only", INK)
+box(3.9, 1.55, 2.4, 1.3, "Signed statement", "closed period, or a warning", INK)
 box(7.3, 2.6, 2.5, 1.3, "Recheck next week", "same calls, same answer", GREEN)
 box(7.3, 0.5, 2.5, 1.3, "Edited number", "row and total turn red", RED)
 arrow(2.85, 3.2, 3.9, 2.45, "amount"); arrow(2.85, 1.15, 3.9, 1.95, "price")

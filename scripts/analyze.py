@@ -32,7 +32,8 @@ def drift():
     total = 0
     for coin, c in d["coins"].items():
         total += c["payments"]
-        print(f"  {coin:26} payments {c['payments']}  median {c['median_pct']:.3f}%  p90 {c['p90_pct']:.3f}%  max {c['max_pct']:.3f}%")
+        moved = f"{c['moved'] / c['payments']:.1%}" if c["moved"] else "n/a (price below 6-decimal rounding)"
+        print(f"  {coin:26} payments {c['payments']}  price changed in {moved}  median {c['median_pct']:.3f}%  p90 {c['p90_pct']:.3f}%  max {c['max_pct']:.3f}%")
     print(f"  total payments {total}")
 
 drift(); pools("longtail"); pools("active")
