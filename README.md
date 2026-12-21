@@ -2,7 +2,7 @@
 
 Three checks behind the article "A price that still matches next week", about pricing real USDC income on Solana with the CoinGecko API for [Payslip](https://payslip-solana.vercel.app).
 
-Checks 1 and 2 run on the keyless public APIs. Check 3 calls a wallet endpoint that needs an Analyst plan key; its response is saved in `data/`, so you can recompute the comparison without one.
+Checks 1 and 2 run on the keyless public APIs. Check 3 calls a wallet endpoint that needs an Analyst plan key. The CoinGecko response itself is not kept in this repo; `data/` holds the chain side and the per-row result of the comparison, so you can print it again without a key.
 
 ## What was measured (18 December 2026)
 
@@ -51,9 +51,9 @@ python3 scripts/granularity_drift.py    # new drift run, about 2 minutes
 python3 scripts/pools.py longtail       # new long-tail pool run, about 30 minutes
 python3 scripts/pools.py active         # new active-token pool run
 python3 scripts/charts.py               # redraw charts/ (needs matplotlib)
-python3 scripts/wallet_check.py compare # check 3 from data/, no network
+python3 scripts/wallet_check.py compare # print check 3 from data/, no network
 python3 scripts/wallet_check.py rpc     # new chain side, public RPC
-CG_PRO_KEY=... python3 scripts/wallet_check.py coingecko   # new CoinGecko side, Analyst plan key
+CG_PRO_KEY=... python3 scripts/wallet_check.py coingecko   # new CoinGecko call, compared in memory, Analyst plan key
 ```
 
 New runs give different numbers: prices move and pools die. The files in `data/` are the snapshot the article uses.
@@ -63,7 +63,8 @@ New runs give different numbers: prices move and pools die. The files in `data/`
 - `data/granularity_drift.json` - per-coin results of measurement 1
 - `data/longtail_sample.json` - the 200 sampled tokens (CoinGecko id, mint)
 - `data/longtail_pools_raw.json`, `data/active_pools_raw.json` - every pool returned, with reserve, last trade time, price and 24h volume
-- `data/wallet_rpc.json`, `data/wallet_coingecko_transfers.json` - both sides of check 3, the CoinGecko response as returned
+- `data/wallet_rpc.json` - chain side of check 3, every balance change with signature, token, amount, direction and block time
+- `data/wallet_check3_result.json` - result of check 3: for each chain row, whether CoinGecko returned it and whether amount, direction and block time agree. The CoinGecko response itself is not stored
 - `charts/` - images used in the article
 
 MIT licence.

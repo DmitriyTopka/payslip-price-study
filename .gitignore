@@ -1,3 +1,4 @@
 voice_tmp/
 __pycache__/
 .DS_Store
+data/wallet_coingecko_transfers.json

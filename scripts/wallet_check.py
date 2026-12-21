@@ -7,10 +7,15 @@ Two independent lists of the demo wallet's token transfers for 1-8 December 2026
      (Analyst plan and above). The key is read from the CG_PRO_KEY environment
      variable and is never written to disk or printed.
 
+The CoinGecko response is not stored in this repo. The coingecko mode compares
+it with the chain list in memory and saves only the result of that comparison:
+for each chain row, whether CoinGecko had it and whether amount, direction and
+block time agree, plus the number of CoinGecko rows with no chain row.
+
 Usage:
   python3 scripts/wallet_check.py rpc        # chain side, no key needed
-  CG_PRO_KEY=... python3 scripts/wallet_check.py coingecko
-  python3 scripts/wallet_check.py compare    # offline, from the two JSON files
+  CG_PRO_KEY=... python3 scripts/wallet_check.py coingecko   # call CoinGecko, save the comparison
+  python3 scripts/wallet_check.py compare    # offline, print the saved comparison
 """
 import json
 import os
@@ -28,7 +33,7 @@ RPC = os.environ.get("SOLANA_RPC", "https://api.mainnet-beta.solana.com")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 RPC_FILE = os.path.join(DATA, "wallet_rpc.json")
-CG_FILE = os.path.join(DATA, "wallet_coingecko_transfers.json")
+CHECK_FILE = os.path.join(DATA, "wallet_check3_result.json")
 
 
 def ts(day):
@@ -117,50 +122,30 @@ def rpc_side():
     print(f"RPC: {len(sigs)} signatures, {len(rows)} balance changes -> {RPC_FILE}")
 
 
-def coingecko_side():
-    key = os.environ.get("CG_PRO_KEY")
-    if not key:
-        sys.exit("CG_PRO_KEY is not set")
-    pages, cursor = [], None
+NATIVE = "11111111111111111111111111111111"  # how the CoinGecko response marks native SOL
+
+
+def fetch_cg(key):
+    rows, cursor, pages = [], None, 0
     while True:
         q = f"from={FROM}&to={TO}" + (f"&cursor={cursor}" if cursor else "")
         url = f"https://pro-api.coingecko.com/api/v3/onchain/networks/solana/wallets/{WALLET}/transfers?{q}"
         req = urllib.request.Request(url, headers={"x-cg-pro-api-key": key, "accept": "application/json"})
         with urllib.request.urlopen(req, timeout=60) as r:
             body = json.load(r)
-        pages.append(body)
+        pages += 1
+        rows += [item.get("attributes", item) for item in body.get("data") or []]
         cursor = (body.get("meta") or {}).get("next_cursor")
         if not cursor:
-            break
-    out = {"wallet": WALLET, "from": FROM, "to": TO, "fetched_at": datetime.now(timezone.utc).isoformat(),
-           "endpoint": "/onchain/networks/solana/wallets/{address}/transfers", "pages": pages}
-    json.dump(out, open(CG_FILE, "w"), indent=1)
-    n = sum(len(p.get("data") or []) for p in pages)
-    print(f"CoinGecko: {n} transfers in {len(pages)} page(s) -> {CG_FILE}")
+            return rows, pages
 
 
-def flat_cg():
-    cg = json.load(open(CG_FILE))
-    rows = []
-    for p in cg["pages"]:
-        for item in p.get("data") or []:
-            a = item.get("attributes", item)
-            rows.append(a)
-    return rows
-
-
-NATIVE = "11111111111111111111111111111111"  # how the CoinGecko response marks native SOL
-
-
-def compare():
-    rpc = json.load(open(RPC_FILE))["rows"]
-    cg = flat_cg()
-    print(f"RPC rows: {len(rpc)}, CoinGecko rows: {len(cg)}")
-    matched, used = 0, set()
+def check(rpc, cg):
+    out, used = [], set()
     for r in rpc:
         mint = NATIVE if r["mint"] == "SOL (native)" else r["mint"]
         hit = [i for i, c in enumerate(cg) if c["tx_hash"] == r["signature"] and c["token_address"] == mint]
-        status = "missing"
+        row = {"signature": r["signature"], "mint": r["mint"], "found": bool(hit)}
         if hit:
             c = cg[hit[0]]
             used.add(hit[0])
@@ -168,17 +153,44 @@ def compare():
             if amt is None:
                 amt = str(Decimal(c["amount_raw"]) / (Decimal(10) ** int(c["decimals"])))
             cg_ts = int(datetime.strptime(c["block_timestamp"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp())
-            checks = {"amount": Decimal(str(amt)) == Decimal(r["amount"]),
-                      "direction": c["direction"] == r["direction"],
-                      "time": cg_ts == r["block_time"]}
-            bad = [k for k, ok in checks.items() if not ok]
+            row.update({"amount_equal": Decimal(str(amt)) == Decimal(r["amount"]),
+                        "direction_equal": c["direction"] == r["direction"],
+                        "time_equal": cg_ts == r["block_time"],
+                        "native_sol_marked_as": NATIVE if mint == NATIVE else None})
+        out.append(row)
+    return out, len(cg) - len(used)
+
+
+def coingecko_side():
+    key = os.environ.get("CG_PRO_KEY")
+    if not key:
+        sys.exit("CG_PRO_KEY is not set")
+    cg, pages = fetch_cg(key)
+    rows, extra = check(json.load(open(RPC_FILE))["rows"], cg)
+    out = {"wallet": WALLET, "from": FROM, "to": TO, "fetched_at": datetime.now(timezone.utc).isoformat(),
+           "endpoint": "/onchain/networks/solana/wallets/{address}/transfers", "pages": pages,
+           "coingecko_rows": len(cg), "coingecko_rows_without_chain_row": extra, "rows": rows}
+    json.dump(out, open(CHECK_FILE, "w"), indent=1)
+    print(f"CoinGecko: {len(cg)} transfers in {pages} page(s), comparison -> {CHECK_FILE}")
+    compare()
+
+
+def compare():
+    rpc = {(r["signature"], r["mint"]): r for r in json.load(open(RPC_FILE))["rows"]}
+    res = json.load(open(CHECK_FILE))
+    print(f"RPC rows: {len(rpc)}, CoinGecko rows: {res['coingecko_rows']} (fetched {res['fetched_at'][:10]})")
+    matched = 0
+    for row in res["rows"]:
+        r = rpc[(row["signature"], row["mint"])]
+        status = "missing"
+        if row["found"]:
+            bad = [k for k in ("amount", "direction", "time") if not row[k + "_equal"]]
             status = "match (amount, direction, time)" if not bad else "differs: " + ", ".join(bad)
             matched += not bad
         t = datetime.fromtimestamp(r["block_time"], timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-        label = "SOL" if mint == NATIVE else mint[:8]
+        label = "SOL" if r["mint"] == "SOL (native)" else r["mint"][:8]
         print(f"{t}  {r['direction']:3}  {r['amount']:>14}  {label:8}  {r['signature'][:10]}  {status}")
-    extra = len(cg) - len(used)
-    print(f"matched {matched} of {len(rpc)} chain rows; CoinGecko rows with no chain row: {extra}")
+    print(f"matched {matched} of {len(rpc)} chain rows; CoinGecko rows with no chain row: {res['coingecko_rows_without_chain_row']}")
 
 
 if __name__ == "__main__":
